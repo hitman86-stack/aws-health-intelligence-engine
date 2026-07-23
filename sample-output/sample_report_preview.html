@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>EC2 Planned Lifecycle Event</title></head>
+<body style="margin:0;padding:24px;background:#202526;font-family:Arial,Helvetica,sans-serif;color:#e7e7e7">
+<div style="max-width:760px;margin:0 auto;background:#171b1c;border:1px solid #303536;border-radius:8px;overflow:hidden">
+  <div style="background:#b36b19;padding:18px 20px;color:#fff">
+    <div style="font-size:11px;letter-spacing:1.4px">AWS HEALTH INTELLIGENCE REPORT</div>
+    <div style="font-size:21px;font-weight:bold;margin-top:8px">EC2 · ap-south-1</div>
+  </div>
+  <div style="padding:22px 24px">
+    <table role="presentation" style="width:100%;border-collapse:collapse;color:#e7e7e7;font-size:14px">
+      <tr><td style="width:34%;padding:6px 0;color:#aeb3b4">Service</td><td>EC2</td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">Region</td><td>ap-south-1</td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">AWS Account</td><td>567431100416</td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">Account Name</td><td>Production-Shared-Services</td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">Severity</td><td><span style="display:inline-block;background:#d58a25;color:#fff;border-radius:13px;padding:3px 10px;font-weight:bold">High</span></td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">Status</td><td>open</td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">Owner</td><td>Cloud Operations Team</td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">Event Type</td><td>AWS_EC2_PLANNED_LIFECYCLE_EVENT</td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">Scheduled Start</td><td>Tue, 30 Jun 2026 07:00:00 GMT</td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">Impacted Version</td><td>Amazon Linux 2</td></tr>
+      <tr><td style="padding:6px 0;color:#aeb3b4">Proposed Version</td><td>Amazon Linux 2023</td></tr>
+    </table>
+
+    <div style="margin-top:24px;font-size:11px;letter-spacing:1.4px;color:#aeb3b4">SUMMARY</div>
+    <p style="line-height:1.6;margin-top:10px">Amazon Linux 2 reached end of support on 30 June 2026. One EC2 instance in ap-south-1 is still running AL2 and no longer receives standard security patches.</p>
+
+    <div style="margin-top:24px;font-size:11px;letter-spacing:1.4px;color:#aeb3b4">CUSTOMER IMPACT</div>
+    <p style="line-height:1.6;margin-top:10px">The instance receives no further security updates from AWS, leaving known CVEs unpatched. No downtime is confirmed, but compliance exposure is ongoing.</p>
+
+    <div style="margin-top:24px;font-size:11px;letter-spacing:1.4px;color:#aeb3b4">RECOMMENDED ACTIONS</div>
+    <ol style="line-height:1.8;padding-left:22px"><li>Identify workloads on the affected instance and confirm Amazon Linux 2023 compatibility.</li><li>Build and test an Amazon Linux 2023 AMI in a non-production environment first.</li><li>Schedule the migration through the standard change process.</li><li>Apply available Amazon Linux 2 patches as an interim mitigation until migration completes.</li></ol>
+
+    <div style="margin-top:24px;font-size:11px;letter-spacing:1.4px;color:#aeb3b4">REQUIRED TEAM INVOLVEMENT</div>
+    <ul style="line-height:1.8;padding-left:22px"><li>Cloud Operations Team</li><li>Application Owner</li><li>Security / Compliance</li></ul>
+
+    <div style="margin-top:24px;font-size:11px;letter-spacing:1.4px;color:#aeb3b4">AFFECTED RESOURCES (1)</div>
+    <div style="margin-top:10px;background:#131617;border-left:3px solid #4b5152;padding:10px 12px;font-family:Consolas,monospace;font-size:12px;word-break:break-all"><div>arn:aws:ec2:ap-south-1:567431100416:instance/i-09cfd038c2655f20b</div></div>
+
+    <div style="margin-top:22px;background:#252a2b;border-left:4px solid #d58a25;padding:12px;line-height:1.5">
+      <b>Human review required:</b> AI recommendations must be validated by an engineer before implementation.
+    </div>
+    <div style="margin-top:16px;color:#8f9697;font-size:11px">Generation mode: sample · Model: amazon.nova-micro-v1:0</div>
+  </div>
+</div>
+</body></html>

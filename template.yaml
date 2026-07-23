@@ -1,0 +1,138 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Modular AWS Health Intelligence pipeline using EventBridge, one Lambda, Bedrock, S3, SNS and SES.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: aws-health-intelligence-final
+  SenderEmail:
+    Type: String
+    Description: SES-verified sender address.
+  NotificationEmail:
+    Type: String
+    Description: SES-verified L1 shared mailbox or demo recipient.
+  FreshserviceSupportEmail:
+    Type: String
+    Default: ''
+    Description: Optional Freshservice support mailbox. Leave blank for email-only demo.
+  BedrockRegion:
+    Type: String
+    Default: us-east-1
+  BedrockModelId:
+    Type: String
+    Default: amazon.nova-micro-v1:0
+  ReportRetentionDays:
+    Type: Number
+    Default: 30
+    MinValue: 1
+    MaxValue: 365
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 384
+    Timeout: 60
+    Tracing: PassThrough
+    Environment:
+      Variables:
+        LOG_LEVEL: INFO
+
+Resources:
+  EvidenceBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireEvidence
+            Status: Enabled
+            ExpirationInDays: !Ref ReportRetentionDays
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+
+  NotificationTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub '${ProjectName}-validated-reports'
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+
+  ProcessorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${ProjectName}-processor'
+      CodeUri: src/
+      Handler: app.lambda_handler
+      Description: Parses AWS Health events, invokes Bedrock, stores evidence, sends formatted email and publishes canonical report to SNS.
+      Environment:
+        Variables:
+          EVIDENCE_BUCKET: !Ref EvidenceBucket
+          NOTIFICATION_TOPIC_ARN: !Ref NotificationTopic
+          SENDER_EMAIL: !Ref SenderEmail
+          NOTIFICATION_EMAIL: !Ref NotificationEmail
+          FRESHSERVICE_SUPPORT_EMAIL: !Ref FreshserviceSupportEmail
+          BEDROCK_REGION: !Ref BedrockRegion
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+      Policies:
+        - Statement:
+            - Sid: WriteEvidence
+              Effect: Allow
+              Action:
+                - s3:PutObject
+              Resource: !Sub '${EvidenceBucket.Arn}/*'
+            - Sid: PublishCanonicalReport
+              Effect: Allow
+              Action: sns:Publish
+              Resource: !Ref NotificationTopic
+            - Sid: SendFormattedEmail
+              Effect: Allow
+              Action:
+                - ses:SendEmail
+                - ses:SendRawEmail
+              Resource: '*'
+            - Sid: InvokeApprovedModel
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:${BedrockRegion}::foundation-model/${BedrockModelId}'
+      Events:
+        HealthOrDemoEvent:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source:
+                - aws.health
+                - demo.health
+              detail-type:
+                - AWS Health Event
+                - Demo AWS Health Event
+
+  ProcessorLogGroup:
+    Type: AWS::Logs::LogGroup
+    DependsOn: ProcessorFunction
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ProjectName}-processor'
+      RetentionInDays: 7
+
+Outputs:
+  ProcessorFunctionName:
+    Value: !Ref ProcessorFunction
+  EvidenceBucketName:
+    Value: !Ref EvidenceBucket
+  NotificationTopicArn:
+    Value: !Ref NotificationTopic
+  EventRuleName:
+    Value: !Ref ProcessorFunctionHealthOrDemoEvent

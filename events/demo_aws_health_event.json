@@ -1,0 +1,37 @@
+{
+  "version": "0",
+  "id": "11111111-2222-3333-4444-555555555555",
+  "detail-type": "Demo AWS Health Event",
+  "source": "demo.health",
+  "account": "567431100416",
+  "time": "2026-07-23T00:00:00Z",
+  "region": "ap-south-1",
+  "resources": [],
+  "detail": {
+    "eventArn": "arn:aws:health:ap-south-1::event/EC2/AWS_EC2_PLANNED_LIFECYCLE_EVENT/demo-event",
+    "service": "EC2",
+    "eventTypeCode": "AWS_EC2_PLANNED_LIFECYCLE_EVENT",
+    "eventTypeCategory": "scheduledChange",
+    "eventScopeCode": "ACCOUNT_SPECIFIC",
+    "communicationId": "demo-health-001",
+    "startTime": "Tue, 30 Jun 2026 07:00:00 GMT",
+    "lastUpdatedTime": "Wed, 22 Jul 2026 23:30:00 GMT",
+    "statusCode": "open",
+    "eventRegion": "ap-south-1",
+    "actionability": "ACTION_REQUIRED",
+    "accountAlias": "Production-Shared-Services",
+    "owner": "Cloud Operations Team",
+    "eventDescription": [
+      {
+        "language": "en_US",
+        "latestDescription": "Amazon Linux 2 reached end of support on 30 June 2026. One EC2 instance in ap-south-1 is still running Amazon Linux 2 and no longer receives standard security patches. Impacted version: Amazon Linux 2. Proposed version: Amazon Linux 2023."
+      }
+    ],
+    "affectedEntities": [
+      {
+        "entityValue": "arn:aws:ec2:ap-south-1:567431100416:instance/i-09cfd038c2655f20b",
+        "statusCode": "IMPAIRED"
+      }
+    ]
+  }
+}

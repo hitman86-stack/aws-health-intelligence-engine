@@ -1,0 +1,9 @@
+.aws-sam/
+__pycache__/
+*.pyc
+.env
+samconfig.toml
+eventbridge-demo.json
+.DS_Store
+*.log
+latest-ai-report.html
